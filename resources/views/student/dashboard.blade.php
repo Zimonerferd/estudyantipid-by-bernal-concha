@@ -5,17 +5,33 @@
 @php
     // ₱85, ₱1,400, ₱85.50 (decimals only when needed)
     $peso = fn ($n) => '₱' . (fmod((float) $n, 1) == 0 ? number_format($n) : number_format($n, 2));
+    $signed = fn ($n) => ($n < 0 ? '−' : '') . $peso(abs($n));
 @endphp
 
 @section('content')
-    <header>
-        <h1 class="page-title">Kumusta, {{ $firstName }}!</h1>
-        <p class="page-sub">Week of {{ $weekStart }} · allowance resets Sunday</p>
-    </header>
+    <div class="page-head">
+        <header>
+            <h1 class="page-title">Kumusta, {{ $firstName }}!</h1>
+            <p class="page-sub">Week of {{ $weekStart }} · allowance resets Sunday</p>
+        </header>
+
+        <a href="{{ route('student.money') }}" class="btn-lime">Add money</a>
+    </div>
 
     {{-- Summary stats --}}
     <section class="stats">
         <div class="card stat stat--highlight">
+            <span class="stat__label">Current balance</span>
+            <span class="stat__value">{{ $stats['has_balance'] ? $signed($stats['balance']) : '—' }}</span>
+            <span class="stat__note">
+                @if ($stats['has_balance'])
+                    available to spend
+                @else
+                    <a href="{{ route('student.money') }}" class="stat__link">Add your money</a>
+                @endif
+            </span>
+        </div>
+        <div class="card stat">
             <span class="stat__label">Left this week</span>
             <span class="stat__value">{{ $peso($stats['left']) }}</span>
             <span class="stat__note">of {{ $peso($stats['allowance']) }} allowance</span>

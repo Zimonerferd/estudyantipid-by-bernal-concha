@@ -29,6 +29,11 @@
         @endforeach
     </nav>
 
+    <a href="{{ route('account.edit') }}" class="nav__item {{ request()->routeIs('account.*') ? 'is-active' : '' }}">
+        <span class="nav__icon">⚙</span>
+        <span>Account</span>
+    </a>
+
     <div class="aside__spacer"></div>
 
     <form method="POST" action="{{ route('logout') }}">

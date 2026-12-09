@@ -4,8 +4,10 @@
 
     $nav = [
         ['route' => 'student.dashboard', 'icon' => '◉', 'label' => 'Dashboard'],
+        ['route' => 'student.money',     'icon' => '+', 'label' => 'Add money'],
         ['route' => 'student.expenses',  'icon' => '↗', 'label' => 'Expenses'],
         ['route' => 'student.budgets',   'icon' => '◔', 'label' => 'Budgets'],
+        ['route' => 'student.monthly',   'icon' => '◑', 'label' => 'Monthly budget'],
         ['route' => 'student.goals',     'icon' => '✦', 'label' => 'Savings goals'],
         ['route' => 'student.analytics', 'icon' => '▥', 'label' => 'Analytics'],
         ['route' => 'student.reports',   'icon' => '▤', 'label' => 'Monthly reports'],
@@ -35,6 +37,11 @@
     </nav>
 
     <a href="{{ $link('student.messages') }}" class="btn-message">Message us / Report</a>
+
+    <a href="{{ route('account.edit') }}" class="nav__item {{ request()->routeIs('account.*') ? 'is-active' : '' }}">
+        <span class="nav__icon">⚙</span>
+        <span>Account</span>
+    </a>
 
     <div class="aside__spacer"></div>
 

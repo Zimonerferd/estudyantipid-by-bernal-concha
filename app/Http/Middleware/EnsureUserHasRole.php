@@ -9,8 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
 {
-    /** Usage: ->middleware('role:admin') */
-    public function handle(Request $request, Closure $next, string $role): Response
+    /** Usage: ->middleware('role:admin') or ->middleware('role:student,admin') */
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
@@ -24,7 +24,7 @@ class EnsureUserHasRole
                 ->withErrors(['email' => 'This account has been suspended. Please contact the admin.']);
         }
 
-        if ($user?->role !== $role) {
+        if (! $user || ! in_array($user->role, $roles, true)) {
             abort(403, 'You do not have access to this page.');
         }
 

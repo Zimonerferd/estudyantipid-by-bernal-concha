@@ -73,11 +73,21 @@
                             </p>
                         </div>
 
-                        <form method="POST" action="{{ route('admin.feedback.resolve', $selected) }}">
-                            @csrf
-                            @if ($filter)<input type="hidden" name="type" value="{{ $filter }}">@endif
-                            <button type="submit" class="btn-outline">{{ $selected->resolved_at ? 'Reopen' : 'Mark resolved' }}</button>
-                        </form>
+                        <div class="fb-actions">
+                            <form method="POST" action="{{ route('admin.feedback.resolve', $selected) }}">
+                                @csrf
+                                @if ($filter)<input type="hidden" name="type" value="{{ $filter }}">@endif
+                                <button type="submit" class="btn-outline">{{ $selected->resolved_at ? 'Reopen' : 'Mark resolved' }}</button>
+                            </form>
+
+                            <form method="POST" action="{{ route('admin.feedback.destroy', $selected) }}"
+                                  onsubmit="return confirm('Delete this message permanently? The student will no longer see it either.');">
+                                @csrf
+                                @method('DELETE')
+                                @if ($filter)<input type="hidden" name="type" value="{{ $filter }}">@endif
+                                <button type="submit" class="btn-outline btn-outline--danger">Delete</button>
+                            </form>
+                        </div>
                     </div>
 
                     <div class="fb-bubble">{{ $selected->body }}</div>

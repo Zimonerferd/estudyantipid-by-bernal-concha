@@ -45,9 +45,43 @@ class SavingsGoalController extends Controller
         return redirect()->route('student.goals');
     }
 
+    public function edit(Request $request, SavingsGoal $goal)
+    {
+        $this->authorizeOwner($request, $goal);
+
+        return view('student.goal-edit', ['goal' => $goal]);
+    }
+
+    public function update(Request $request, SavingsGoal $goal)
+    {
+        $this->authorizeOwner($request, $goal);
+
+        $data = $request->validate([
+            'name'          => ['required', 'string', 'max:100'],
+            'target_amount' => ['required', 'numeric', 'min:1', 'max:10000000'],
+            'saved_amount'  => ['required', 'numeric', 'min:0', 'lte:target_amount'],
+        ], [], [
+            'target_amount' => 'target',
+            'saved_amount'  => '"saved so far"',
+        ]);
+
+        $goal->update($data);
+
+        return redirect()->route('student.goals');
+    }
+
+    public function destroy(Request $request, SavingsGoal $goal)
+    {
+        $this->authorizeOwner($request, $goal);
+
+        $goal->delete();
+
+        return redirect()->route('student.goals');
+    }
+
     public function deposit(Request $request, SavingsGoal $goal)
     {
-        abort_unless((int) $goal->user_id === (int) $request->user()->id, 404);
+        $this->authorizeOwner($request, $goal);
 
         $remaining = (float) $goal->target_amount - (float) $goal->saved_amount;
 
@@ -67,6 +101,12 @@ class SavingsGoalController extends Controller
         }
 
         return redirect()->route('student.goals');
+    }
+
+    /** Students can only touch their own goals. */
+    private function authorizeOwner(Request $request, SavingsGoal $goal): void
+    {
+        abort_unless((int) $goal->user_id === (int) $request->user()->id, 404);
     }
 
     private function show(Request $request, bool $creating)

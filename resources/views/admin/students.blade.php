@@ -13,10 +13,14 @@
             <p class="page-sub">Manage accounts and access.</p>
         </header>
 
-        <form method="GET" action="{{ route('admin.students') }}">
-            <input type="search" name="q" value="{{ $search }}" placeholder="Search students…"
-                   aria-label="Search students" class="admin-search">
-        </form>
+        <div class="page-actions">
+            <form method="GET" action="{{ route('admin.students') }}">
+                <input type="search" name="q" value="{{ $search }}" placeholder="Search students…"
+                       aria-label="Search students" class="admin-search">
+            </form>
+
+            <a href="{{ route('admin.students.create') }}" class="btn-lime">Add student</a>
+        </div>
     </div>
 
     <section class="card admin-card">
@@ -48,10 +52,21 @@
                                 @endif
                             </td>
                             <td class="table__action">
-                                <form method="POST" action="{{ route('admin.students.toggle', $s) }}">
-                                    @csrf
-                                    <button type="submit" class="link-btn">{{ $s->suspended_at ? 'Reinstate' : 'Suspend' }}</button>
-                                </form>
+                                <div class="row-actions">
+                                    <a href="{{ route('admin.students.edit', $s) }}" class="link-btn">Edit</a>
+
+                                    <form method="POST" action="{{ route('admin.students.toggle', $s) }}">
+                                        @csrf
+                                        <button type="submit" class="link-btn">{{ $s->suspended_at ? 'Reinstate' : 'Suspend' }}</button>
+                                    </form>
+
+                                    <form method="POST" action="{{ route('admin.students.destroy', $s) }}"
+                                          onsubmit="return confirm('Permanently delete {{ addslashes($s->name) }} and everything they logged? This can’t be undone.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="link-btn link-btn--danger">Delete</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty

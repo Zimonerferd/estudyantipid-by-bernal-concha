@@ -55,7 +55,19 @@
                         <p class="expense__title">{{ $e->title }}</p>
                         <p class="expense__meta">{{ $e->category }} · {{ $e->spent_on->format('M j') }}</p>
                     </div>
-                    <span class="expense__amt">−{{ $peso($e->amount) }}</span>
+
+                    <div class="expense__side">
+                        <span class="expense__amt">−{{ $peso($e->amount) }}</span>
+
+                        <a href="{{ route('student.expenses.edit', $e) }}" class="link-btn">Edit</a>
+
+                        <form method="POST" action="{{ route('student.expenses.destroy', $e) }}"
+                              onsubmit="return confirm('Delete this expense?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="link-btn link-btn--danger">Delete</button>
+                        </form>
+                    </div>
                 </div>
             @empty
                 <p class="expense-list__empty">No expenses yet this week. Add your first one above.</p>

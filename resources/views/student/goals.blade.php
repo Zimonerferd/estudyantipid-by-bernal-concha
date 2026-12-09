@@ -63,14 +63,27 @@
                     <div class="budget__fill" style="width: {{ $goal->percent() }}%"></div>
                 </div>
 
-                @if ($goal->isComplete())
-                    <p class="goal-card__done">Goal reached</p>
-                @else
-                    <form method="POST" action="{{ route('student.goals.deposit', $goal) }}">
-                        @csrf
-                        <button type="submit" class="goal-card__add">+ Add ₱100</button>
-                    </form>
-                @endif
+                <div class="goal-card__actions">
+                    @if ($goal->isComplete())
+                        <p class="goal-card__done">Goal reached</p>
+                    @else
+                        <form method="POST" action="{{ route('student.goals.deposit', $goal) }}">
+                            @csrf
+                            <button type="submit" class="goal-card__add">+ Add ₱100</button>
+                        </form>
+                    @endif
+
+                    <div class="goal-card__manage">
+                        <a href="{{ route('student.goals.edit', $goal) }}" class="link-btn">Edit</a>
+
+                        <form method="POST" action="{{ route('student.goals.destroy', $goal) }}"
+                              onsubmit="return confirm('Delete the goal “{{ addslashes($goal->name) }}”? This can’t be undone.');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="link-btn link-btn--danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
             </article>
         @empty
             <div class="card goal-empty">

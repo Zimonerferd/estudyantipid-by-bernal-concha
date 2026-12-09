@@ -44,6 +44,52 @@ class ExpenseController extends Controller
         return redirect()->route('student.expenses');
     }
 
+    public function edit(Request $request, Expense $expense)
+    {
+        $this->authorizeOwner($request, $expense);
+
+        // Keep the expense's current category selectable even if an admin has since removed it.
+        $categories = $this->categoryNames()->push($expense->category)->unique()->values();
+
+        return view('student.expense-edit', [
+            'expense'    => $expense,
+            'categories' => $categories,
+        ]);
+    }
+
+    public function update(Request $request, Expense $expense)
+    {
+        $this->authorizeOwner($request, $expense);
+
+        $allowed = $this->categoryNames()->push($expense->category)->unique()->all();
+
+        $data = $request->validate([
+            'title'    => ['required', 'string', 'max:100'],
+            'amount'   => ['required', 'numeric', 'min:0.01', 'max:1000000'],
+            'category' => ['required', Rule::in($allowed)],
+            'spent_on' => ['required', 'date', 'before_or_equal:today'],
+        ], [], ['spent_on' => 'date']);
+
+        $expense->update($data);
+
+        return redirect()->route('student.expenses');
+    }
+
+    public function destroy(Request $request, Expense $expense)
+    {
+        $this->authorizeOwner($request, $expense);
+
+        $expense->delete();
+
+        return redirect()->route('student.expenses');
+    }
+
+    /** Students can only touch their own expenses. */
+    private function authorizeOwner(Request $request, Expense $expense): void
+    {
+        abort_unless((int) $expense->user_id === (int) $request->user()->id, 404);
+    }
+
     /** Categories an admin has set up (everything except Savings). */
     private function categoryNames()
     {

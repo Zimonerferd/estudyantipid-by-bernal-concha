@@ -1,0 +1,81 @@
+/* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money, Monthly budget. */
+
+/* ---- Auth pages ---- */
+.auth-form__forgot { padding-bottom: 16px; text-align: right; font-size: 14px; line-height: 20px; }
+.auth-form__forgot a { color: var(--pill-ink); font-weight: 600; }
+.auth-form__forgot a:hover { text-decoration: underline; }
+.auth-status {
+  margin-bottom: 8px; padding: 12px 16px; border-radius: 12px;
+  background: var(--pill); color: var(--pill-ink); font-size: 14px; line-height: 20px;
+}
+
+/* Lockout countdown */
+.auth-lock {
+  margin-bottom: 8px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(194, 65, 12, 0.12); color: var(--danger); font-size: 14px; line-height: 20px;
+}
+.auth-lock strong { font-family: var(--font-mono); font-weight: 500; }
+.auth-lock.is-done { background: var(--pill); color: var(--pill-ink); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* ---- Sidebar: scroll instead of cutting off Sign out on short screens ---- */
+.aside { overflow-y: auto; }
+
+/* ---- Account page / edit forms ---- */
+.account-card { max-width: 640px; display: flex; flex-direction: column; gap: 16px; }
+.account-card:first-of-type { margin-top: 8px; }
+.account-ok { font: 500 14px/20px var(--font-body); color: var(--pill-ink); }
+select.msg-input { height: 46px; }
+.form-actions { display: flex; align-items: center; gap: 16px; }
+.form-hint { font-size: 13px; line-height: 18px; color: var(--muted); }
+
+/* ---- Edit / Delete controls ---- */
+.expense__side { display: flex; align-items: center; gap: 16px; }
+.expense__side form, .row-actions form, .goal-card__manage form, .cat-item__side form { margin: 0; }
+
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.goal-card__actions { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
+.goal-card__actions .goal-card__add,
+.goal-card__actions .goal-card__done { padding: 0; }
+.goal-card__manage { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+.cat-item__side { display: flex; align-items: center; gap: 16px; }
+.cat-item__limit { font: 400 14px/20px var(--font-mono); color: var(--muted); white-space: nowrap; }
+
+.fb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-outline--danger { color: var(--danger); border-color: rgba(194, 65, 12, 0.35); }
+.btn-outline--danger:hover { background: rgba(194, 65, 12, 0.08); }
+
+/* ---- Add money / balance ---- */
+.income__amt { color: var(--pill-ink); }
+.stat__link { color: var(--lime-ink); font-weight: 600; text-decoration: underline; }
+
+/* ---- Monthly budget ---- */
+.limits-card { display: flex; flex-direction: column; gap: 16px; }
+.limits-help { margin-top: -8px; font-size: 14px; line-height: 20px; color: var(--muted); }
+.limits-form { display: flex; flex-direction: column; gap: 16px; }
+.limits { display: flex; flex-direction: column; }
+.limit-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: 4px 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.limit-row:last-child { border-bottom: 0; }
+.limit-row__name { font: 500 16px/24px var(--font-body); }
+.limit-row__tag {
+  margin-left: 8px; padding: 2px 10px; border-radius: 9999px;
+  background: var(--pill); color: var(--pill-ink); font: 600 11px/16.5px var(--font-body);
+}
+.limit-row__field { display: flex; align-items: center; gap: 8px; }
+.limit-row__peso { font-family: var(--font-mono); color: var(--muted); }
+.limit-input { text-align: right; }
+.limit-row__error { grid-column: 1 / -1; }
+.limits-total { font-size: 14px; line-height: 20px; color: var(--muted); }
+.limits-total strong { margin-left: 8px; font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+
+@media (max-width: 800px) {
+  .limit-row { grid-template-columns: 1fr; }
+  .expense { flex-wrap: wrap; gap: 8px; }
+  .cat-item { flex-wrap: wrap; gap: 8px; }
+}

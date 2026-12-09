@@ -79,6 +79,18 @@ class FeedbackController extends Controller
         return $this->backToMessage($request, $message);
     }
 
+    /** Permanently delete a message (the student's copy disappears too). */
+    public function destroy(Request $request, Message $message)
+    {
+        ActivityLog::record('Deleted ' . $message->user->name . '’s ' . $message->type);
+
+        $message->delete();
+
+        return redirect()->route('admin.feedback', array_filter([
+            'type' => $request->input('type'),
+        ]));
+    }
+
     private function backToMessage(Request $request, Message $message)
     {
         return redirect()->route('admin.feedback', array_filter([

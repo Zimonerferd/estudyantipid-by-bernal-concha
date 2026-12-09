@@ -5,9 +5,15 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
+    /** Wrong passwords allowed per email + device before a short lockout. */
+    private const MAX_ATTEMPTS = 5;
+    private const LOCKOUT_SECONDS = 60;
+
     public function showStudent()
     {
         return view('auth.login', ['role' => 'student']);
@@ -48,6 +54,16 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // Too many wrong passwords for this email from this device: pause for a minute.
+        $throttleKey = Str::lower($credentials['email']) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+            // The login page turns this number into a live countdown.
+            return back()
+                ->with('lockout', RateLimiter::availableIn($throttleKey))
+                ->onlyInput('email');
+        }
+
         if (Auth::attempt([...$credentials, 'role' => $role])) {
             if (Auth::user()->suspended_at) {
                 Auth::logout();
@@ -59,11 +75,21 @@ class LoginController extends Controller
                     ->onlyInput('email');
             }
 
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             return redirect()->intended(
                 route($role === 'admin' ? 'admin.overview' : 'student.dashboard')
             );
+        }
+
+        RateLimiter::hit($throttleKey, self::LOCKOUT_SECONDS);
+
+        // That was the last allowed try: show the countdown right away.
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
+            return back()
+                ->with('lockout', RateLimiter::availableIn($throttleKey))
+                ->onlyInput('email');
         }
 
         return back()
