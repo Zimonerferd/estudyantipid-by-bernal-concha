@@ -1,4 +1,4 @@
-/* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money, Monthly budget. */
+/* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money, Monthly budget, Transactions, Reports. */
 
 /* ---- Auth pages ---- */
 .auth-form__forgot { padding-bottom: 16px; text-align: right; font-size: 14px; line-height: 20px; }
@@ -79,3 +79,36 @@ select.msg-input { height: 46px; }
   .expense { flex-wrap: wrap; gap: 8px; }
   .cat-item { flex-wrap: wrap; gap: 8px; }
 }
+
+/* ---- Transactions page ---- */
+.badge--muted { background: var(--track); color: var(--ink); }
+.badge--savings { background: var(--pill); color: var(--pill-ink); }
+
+.tx-filters-card { padding: 21px; }
+.tx-filters {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: end;
+}
+.tx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tx-filters__actions { display: flex; align-items: center; gap: 16px; padding-bottom: 6px; }
+
+.tx-card { padding: 21px; }
+.tx-table { min-width: 780px; }
+.tx-num { text-align: right; white-space: nowrap; }
+.table th.tx-num { text-align: right; }
+.tx-amt { font-family: var(--font-mono); color: var(--ink); }
+.tx-amt--in { color: var(--pill-ink); }
+.tx-bal { color: var(--muted); }
+.tx-note { font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .tx-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tx-filters__actions { grid-column: 1 / -1; }
+}
+@media (max-width: 800px) {
+  .tx-filters { grid-template-columns: 1fr; }
+}
+
+/* ---- Reports page (daily / weekly / monthly) ---- */
+.report-tabs { max-width: 420px; }
+.report-label { min-width: 210px; }
+.report-more { padding-top: 8px; }

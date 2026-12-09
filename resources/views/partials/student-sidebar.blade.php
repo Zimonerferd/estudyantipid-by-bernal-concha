@@ -6,11 +6,12 @@
         ['route' => 'student.dashboard', 'icon' => '◉', 'label' => 'Dashboard'],
         ['route' => 'student.money',     'icon' => '+', 'label' => 'Add money'],
         ['route' => 'student.expenses',  'icon' => '↗', 'label' => 'Expenses'],
+        ['route' => 'student.transactions', 'icon' => '↔', 'label' => 'Transactions'],
         ['route' => 'student.budgets',   'icon' => '◔', 'label' => 'Budgets'],
         ['route' => 'student.monthly',   'icon' => '◑', 'label' => 'Monthly budget'],
         ['route' => 'student.goals',     'icon' => '✦', 'label' => 'Savings goals'],
         ['route' => 'student.analytics', 'icon' => '▥', 'label' => 'Analytics'],
-        ['route' => 'student.reports',   'icon' => '▤', 'label' => 'Monthly reports'],
+        ['route' => 'student.reports',   'icon' => '▤', 'label' => 'Reports'],
     ];
 @endphp
 

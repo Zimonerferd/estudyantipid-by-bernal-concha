@@ -15,7 +15,7 @@
             <p class="page-sub">Your weekly spending habits.</p>
         </header>
 
-        <a href="{{ route('student.reports') }}" class="btn-outline">Monthly reports</a>
+        <a href="{{ route('student.reports') }}" class="btn-outline">Reports</a>
     </div>
 
     {{-- Daily spend chart --}}
