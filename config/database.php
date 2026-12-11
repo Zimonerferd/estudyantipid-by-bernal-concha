@@ -10,10 +10,10 @@ return [
     | Default Database Connection Name
     |--------------------------------------------------------------------------
     |
-    | Here you may specify which of the database connections below you wish
-    | to use as your default connection for database operations. This is
+    | Here we may specify which of the database connections below we wish
+    | to use as our default connection for database operations. This is
     | the connection which will be utilized unless another connection
-    | is explicitly specified when you execute a query / statement.
+    | is explicitly specified when we execute a query / statement.
     |
     */
 
@@ -24,9 +24,9 @@ return [
     | Database Connections
     |--------------------------------------------------------------------------
     |
-    | Below are all of the database connections defined for your application.
+    | Below are all of the database connections defined for our application.
     | An example configuration is provided for each database system which
-    | is supported by Laravel. You're free to add / remove connections.
+    | is supported by Laravel. We're free to add / remove connections.
     |
     */
 
