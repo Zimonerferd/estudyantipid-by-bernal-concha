@@ -1,4 +1,5 @@
-/* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money, Monthly budget, Transactions, Reports. */
+/* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money,
+   Monthly budget, Transactions, Reports. */
 
 /* ---- Auth pages ---- */
 .auth-form__forgot { padding-bottom: 16px; text-align: right; font-size: 14px; line-height: 20px; }

@@ -12,6 +12,7 @@
         <form method="POST" action="{{ route('student.money.update', $income) }}" class="msg-form" novalidate>
             @csrf
             @method('PUT')
+            <input type="hidden" name="return" value="{{ request('return') }}">
 
             <label class="msg-field">
                 <span class="msg-label">Amount (₱)</span>
@@ -37,7 +38,7 @@
 
             <div class="form-actions">
                 <button type="submit" class="btn-lime">Save changes</button>
-                <a href="{{ route('student.money') }}" class="link-btn">Cancel</a>
+                <a href="{{ request('return') === 'transactions' ? route('student.transactions') : route('student.money') }}" class="link-btn">Cancel</a>
             </div>
         </form>
     </section>

@@ -13,10 +13,11 @@ use App\Http\Controllers\Student\BudgetController;
 use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\ExpenseController;
 use App\Http\Controllers\Student\MessageController;
-use App\Http\Controllers\Student\MonthlyBudgetController;
 use App\Http\Controllers\Student\MoneyController;
+use App\Http\Controllers\Student\MonthlyBudgetController;
 use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\SavingsGoalController;
+use App\Http\Controllers\Student\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -53,11 +54,11 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Add money (income) that makes up the current balance: create, read, update, delete
-    Route::get('/money',                [MoneyController::class, 'index'])->name('money');
-    Route::post('/money',               [MoneyController::class, 'store'])->name('money.store');
-    Route::get('/money/{income}/edit',  [MoneyController::class, 'edit'])->name('money.edit');
-    Route::put('/money/{income}',       [MoneyController::class, 'update'])->name('money.update');
-    Route::delete('/money/{income}',    [MoneyController::class, 'destroy'])->name('money.destroy');
+    Route::get('/money',               [MoneyController::class, 'index'])->name('money');
+    Route::post('/money',              [MoneyController::class, 'store'])->name('money.store');
+    Route::get('/money/{income}/edit', [MoneyController::class, 'edit'])->name('money.edit');
+    Route::put('/money/{income}',      [MoneyController::class, 'update'])->name('money.update');
+    Route::delete('/money/{income}',   [MoneyController::class, 'destroy'])->name('money.destroy');
 
     // Expenses: create, read, update, delete
     Route::get('/expenses',                [ExpenseController::class, 'index'])->name('expenses');
@@ -66,12 +67,16 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::put('/expenses/{expense}',      [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('/expenses/{expense}',   [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
+    // Transactions: one log of money in, expenses and savings (with filters and CSV export)
+    Route::get('/transactions',        [TransactionController::class, 'index'])->name('transactions');
+    Route::get('/transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
+
     Route::get('/budgets', BudgetController::class)->name('budgets');
 
     // Monthly budget: the student sets their own amount per category (save / reset)
-    Route::get('/monthly-budget',     [MonthlyBudgetController::class, 'index'])->name('monthly');
-    Route::put('/monthly-budget',     [MonthlyBudgetController::class, 'update'])->name('monthly.update');
-    Route::delete('/monthly-budget',  [MonthlyBudgetController::class, 'reset'])->name('monthly.reset');
+    Route::get('/monthly-budget',    [MonthlyBudgetController::class, 'index'])->name('monthly');
+    Route::put('/monthly-budget',    [MonthlyBudgetController::class, 'update'])->name('monthly.update');
+    Route::delete('/monthly-budget', [MonthlyBudgetController::class, 'reset'])->name('monthly.reset');
 
     // Savings goals: create, read, update, delete (+ the quick "Add ₱100")
     Route::get('/goals',             [SavingsGoalController::class, 'index'])->name('goals');
@@ -84,6 +89,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
 
     Route::get('/analytics', AnalyticsController::class)->name('analytics');
 
+    // Reports: daily, weekly and monthly (?period=daily|weekly|monthly)
     Route::get('/reports',        [ReportController::class, 'index'])->name('reports');
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 

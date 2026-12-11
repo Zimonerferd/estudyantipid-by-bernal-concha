@@ -72,7 +72,7 @@ class ExpenseController extends Controller
 
         $expense->update($data);
 
-        return redirect()->route('student.expenses');
+        return $this->finish($request);
     }
 
     public function destroy(Request $request, Expense $expense)
@@ -81,7 +81,15 @@ class ExpenseController extends Controller
 
         $expense->delete();
 
-        return redirect()->route('student.expenses');
+        return $this->finish($request);
+    }
+
+    /** After an edit or delete: back to Transactions if that's where the student came from. */
+    private function finish(Request $request)
+    {
+        return $request->input('return') === 'transactions'
+            ? redirect()->route('student.transactions')
+            : redirect()->route('student.expenses');
     }
 
     /** Students can only touch their own expenses. */
