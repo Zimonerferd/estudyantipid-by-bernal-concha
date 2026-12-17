@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 
-class StudentController extends Controller
+class StudentController
 {
     public function index(Request $request)
     {
@@ -93,7 +93,7 @@ class StudentController extends Controller
             'password' => ['nullable', PasswordRule::min(8)],
         ], [], ['password' => 'new password']);
 
-        $student->fill(Arr::only($data, ['name', 'email', 'college']));
+        $student->fillable(Arr::only($data, ['name', 'email', 'college']));
 
         if (! empty($data['password'])) {
             $student->forceFill(['password' => $data['password']]); // hashed by the User model cast
