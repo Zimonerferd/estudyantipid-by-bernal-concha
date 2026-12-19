@@ -15,7 +15,7 @@
 
     {{-- Add expense --}}
     <section class="card quick-add">
-        <form method="POST" action="{{ route('student.expenses.store') }}" class="quick-add__form" novalidate>
+        <form method="POST" action="{{ route('student.expenses.store') }}" class="quick-add__form quick-add__form--dated" novalidate>
             @csrf
 
             <input type="text" name="title" value="{{ old('title') }}" maxlength="100" required
@@ -32,6 +32,9 @@
                 @endforeach
             </select>
 
+            <input type="date" name="spent_on" value="{{ old('spent_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}"
+                   aria-label="Date of the expense" class="quick-add__input">
+
             <button type="submit" class="quick-add__btn">Add expense</button>
         </form>
 
@@ -40,6 +43,11 @@
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
+
+                @error('amount')
+                    <p><a href="{{ route('student.monthly') }}" class="link-btn">Open Monthly budget</a>
+                    · <a href="{{ route('student.money') }}" class="link-btn">Add money</a></p>
+                @enderror
             </div>
         @endif
     </section>

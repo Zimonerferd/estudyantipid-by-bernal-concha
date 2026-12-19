@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Expense;
 use App\Models\SavingsGoal;
+use App\Services\PeriodReport;
+use App\Services\TransactionLog;
 use App\Services\Wallet;
 use App\Services\WeeklySummary;
 use Illuminate\Http\Request;
@@ -17,11 +19,12 @@ class DashboardController extends Controller
         $summary = new WeeklySummary($user);
         $wallet = new Wallet($user);
 
-        $left = max(0, $summary->left());
+        // This month, worked out from the same transaction log the Transactions and Reports pages use,
+        // so adding money (or an expense) changes every page the same way.
+        $month = new PeriodReport('monthly', now()->startOfDay(), TransactionLog::forUser($user));
 
-        // "Daily safe spend": spread the real balance over the days left this week.
-        // Until a student has added any money, fall back to the allowance-based number.
-        $safeBase = $wallet->hasIncome() ? max(0, $wallet->balance()) : $left;
+        $daysLeft = max(1, now()->daysInMonth - now()->day + 1);
+        $safeSpend = $wallet->hasIncome() ? (int) floor(max(0, $wallet->balance()) / $daysLeft) : 0;
 
         // Savings: total across all goals, and the progress of the goal closest to being done.
         $goals = SavingsGoal::where('user_id', $user->id)->get();
@@ -46,11 +49,13 @@ class DashboardController extends Controller
             'stats' => [
                 'balance'        => $wallet->balance(),
                 'has_balance'    => $wallet->hasIncome(),
-                'allowance'      => $summary->allowance(),
-                'left'           => $left,
+                'month_label'    => now()->format('F'),
+                'month_end'      => now()->endOfMonth()->format('M j'),
+                'month_budget'   => $month->budget(),
+                'month_spent'    => $month->total(),
                 'spent_today'    => $summary->spentToday(),
                 'expenses_today' => $summary->expenseCountToday(),
-                'safe_spend'     => (int) floor($safeBase / $summary->daysLeft()),
+                'safe_spend'     => $safeSpend,
                 'saved'          => (float) $goals->sum('saved_amount'),
                 'goal_name'      => $focus?->name,
                 'goal_progress'  => $focus ? (int) round($focus->percent()) : 0,

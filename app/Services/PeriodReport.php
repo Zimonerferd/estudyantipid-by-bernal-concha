@@ -112,6 +112,26 @@ class PeriodReport
         return $this->sum($this->within($from, $to), 'expense');
     }
 
+    /** The balance at the end of the day before this period starts (money carried over). */
+    public function openingBalance(): float
+    {
+        $before = $this->all->filter(fn ($r) => $r['date']->lt($this->start))->last();
+
+        return $before ? (float) $before['balance'] : 0.0;
+    }
+
+    /** The money the student had to work with: what was carried over plus what was added in the period. */
+    public function budget(): float
+    {
+        return $this->openingBalance() + $this->income();
+    }
+
+    /** Budget minus what was spent and set aside. */
+    public function left(): float
+    {
+        return $this->budget() - $this->total() - $this->saved();
+    }
+
     // ---------- lists ----------
 
     /** Every transaction in the period, newest first. */

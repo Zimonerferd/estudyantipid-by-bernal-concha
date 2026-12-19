@@ -39,6 +39,11 @@ class ReportController extends Controller
             'categories' => $report->byCategory(),
             'chart'      => $report->chart(),
 
+            // The "pick a day" calendar is only shown on the Daily tab
+            'calendar'   => $period === 'daily'
+                ? $this->calendar($all, $date, $request->string('cal')->toString(), $first, $today)
+                : null,
+
             'vs' => [
                 'has_data' => $previous > 0,
                 'percent'  => $previous > 0 ? (int) round(($total - $previous) / $previous * 100) : 0,
@@ -46,6 +51,70 @@ class ReportController extends Controller
                 'less'     => $total < $previous,
             ],
         ]);
+    }
+
+    /**
+     * A month grid (Monday first) where every day is tappable.
+     * A dot marks days that have transactions. ?cal=2026-11 switches the month being shown.
+     */
+    private function calendar(Collection $all, Carbon $selected, string $calKey, Carbon $first, Carbon $today): array
+    {
+        $month = $this->parseMonth($calKey) ?? $selected->copy()->startOfMonth();
+
+        $minMonth = $first->copy()->startOfMonth();
+        $maxMonth = $today->copy()->startOfMonth();
+
+        if ($month->gt($maxMonth)) {
+            $month = $maxMonth;
+        }
+        if ($month->lt($minMonth)) {
+            $month = $minMonth;
+        }
+
+        $perDay = $all->groupBy(fn ($r) => $r['date']->toDateString())->map->count();
+
+        $cells = array_fill(0, $month->dayOfWeekIso - 1, null); // blanks before the 1st
+
+        for ($day = 1; $day <= $month->daysInMonth; $day++) {
+            $date = $month->copy()->day($day)->startOfDay();
+            $key = $date->toDateString();
+
+            $cells[] = [
+                'day'      => $day,
+                'date'     => $key,
+                'count'    => (int) $perDay->get($key, 0),
+                'selected' => $date->isSameDay($selected),
+                'today'    => $date->isSameDay($today),
+                'disabled' => $date->gt($today) || $date->lt($first),
+            ];
+        }
+
+        while (count($cells) % 7 !== 0) {
+            $cells[] = null;
+        }
+
+        return [
+            'key'   => $month->format('Y-m'),
+            'label' => $month->format('F Y'),
+            'cells' => $cells,
+            'prev'  => $month->copy()->subMonthNoOverflow()->endOfMonth()->gte($first)
+                ? $month->copy()->subMonthNoOverflow()->format('Y-m') : null,
+            'next'  => $month->copy()->addMonthNoOverflow()->startOfMonth()->lte($today)
+                ? $month->copy()->addMonthNoOverflow()->format('Y-m') : null,
+        ];
+    }
+
+    private function parseMonth(string $value): ?Carbon
+    {
+        if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value)) {
+            return null;
+        }
+
+        try {
+            return Carbon::createFromFormat('!Y-m', $value);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** Download the period's transactions as a CSV (opens in Excel / Google Sheets). */

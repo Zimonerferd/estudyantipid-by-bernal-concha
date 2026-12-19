@@ -12,7 +12,7 @@
     <div class="page-head">
         <header>
             <h1 class="page-title">Kumusta, {{ $firstName }}!</h1>
-            <p class="page-sub">Week of {{ $weekStart }} · allowance resets Sunday</p>
+            <p class="page-sub">Week of {{ $weekStart }} · {{ $stats['month_label'] }} budget {{ $peso($stats['month_budget']) }}</p>
         </header>
 
         <a href="{{ route('student.money') }}" class="btn-lime">Add money</a>
@@ -32,9 +32,9 @@
             </span>
         </div>
         <div class="card stat">
-            <span class="stat__label">Left this week</span>
-            <span class="stat__value">{{ $peso($stats['left']) }}</span>
-            <span class="stat__note">of {{ $peso($stats['allowance']) }} allowance</span>
+            <span class="stat__label">Spent this month</span>
+            <span class="stat__value">{{ $peso($stats['month_spent']) }}</span>
+            <span class="stat__note">of {{ $peso($stats['month_budget']) }} budget</span>
         </div>
         <div class="card stat">
             <span class="stat__label">Spent today</span>
@@ -44,7 +44,7 @@
         <div class="card stat">
             <span class="stat__label">Daily safe spend</span>
             <span class="stat__value">{{ $peso($stats['safe_spend']) }}</span>
-            <span class="stat__note">to last until Sunday</span>
+            <span class="stat__note">to last until {{ $stats['month_end'] }}</span>
         </div>
         <div class="card stat">
             <span class="stat__label">Saved</span>

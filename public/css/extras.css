@@ -1,5 +1,5 @@
 /* Extras: auth extras (forgot link, lockout countdown), Account page, Edit / Delete controls, Add money,
-   Monthly budget, Transactions, Reports. */
+   Monthly budget, Transactions, Reports, reminder, calendar, category graph. */
 
 /* ---- Auth pages ---- */
 .auth-form__forgot { padding-bottom: 16px; text-align: right; font-size: 14px; line-height: 20px; }
@@ -113,3 +113,77 @@ select.msg-input { height: 46px; }
 .report-tabs { max-width: 420px; }
 .report-label { min-width: 210px; }
 .report-more { padding-top: 8px; }
+
+/* ---- Spend reminder banner ---- */
+.reminder {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 20px; border-radius: 16px; background: var(--lime); color: var(--lime-ink);
+}
+.reminder__text { font-size: 14px; line-height: 20px; }
+.reminder__text strong { margin-right: 6px; font-weight: 600; }
+.reminder__actions { display: flex; align-items: center; gap: 16px; }
+.reminder__actions form { margin: 0; }
+.reminder .btn-lime { background: var(--lime-ink); color: var(--lime); padding: 8px 18px; }
+.reminder .link-btn { color: var(--lime-ink); }
+
+/* ---- Expenses form with a date ---- */
+.quick-add__form--dated { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+@media (max-width: 1100px) { .quick-add__form--dated { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px)  { .quick-add__form--dated { grid-template-columns: 1fr; } }
+
+/* ---- Reports: monthly budget equation ---- */
+.budget-eq { display: flex; flex-direction: column; gap: 8px; }
+.budget-eq__sub { font-size: 14px; line-height: 20px; color: var(--muted); }
+.budget-eq__row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; padding-top: 8px; }
+.budget-eq__item {
+  flex: 1 1 160px; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+}
+.budget-eq__item--result { background: var(--lime); border-color: transparent; color: var(--lime-ink); }
+.budget-eq__label { font: 400 11px/16.5px var(--font-mono); letter-spacing: 1.1px; text-transform: uppercase; opacity: .75; }
+.budget-eq__value { font: 800 26px/32px var(--font-display); letter-spacing: -0.5px; }
+.budget-eq__note { font-size: 13px; line-height: 18px; opacity: .75; }
+.budget-eq__op { align-self: center; font: 700 26px/1 var(--font-display); color: var(--muted); }
+
+/* ---- Reports: tap-a-day calendar ---- */
+.grid-row--auto { grid-auto-rows: auto; }
+.calendar-card { gap: 12px; }
+.calendar__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.calendar__nav { display: flex; align-items: center; gap: 8px; }
+.calendar__month { min-width: 120px; text-align: center; font: 600 14px/20px var(--font-body); }
+.calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calendar__dow {
+  padding-bottom: 4px; text-align: center;
+  font: 400 11px/16px var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+}
+.calendar__cell {
+  position: relative; display: flex; align-items: center; justify-content: center; height: 38px;
+  border-radius: 10px; background: var(--track); color: var(--ink); font: 500 14px/20px var(--font-body);
+}
+a.calendar__cell:hover { background: var(--pill); }
+.calendar__cell.is-empty { background: none; }
+.calendar__cell.is-disabled { background: none; color: rgba(91, 102, 72, 0.4); }
+.calendar__cell.is-today { box-shadow: inset 0 0 0 2px var(--lime-ring); }
+.calendar__cell.is-selected { background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+.calendar__dot {
+  position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px;
+  border-radius: 9999px; background: var(--lime-ring);
+}
+.calendar__cell.is-selected .calendar__dot { background: var(--lime-ink); }
+.calendar__hint { font-size: 13px; line-height: 18px; color: var(--muted); }
+
+/* ---- Analytics: spending by category (donut) ---- */
+.seg--small { max-width: 340px; }
+.cat-chart { display: flex; flex-direction: column; gap: 16px; }
+.cat-chart__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cat-chart__head .seg { flex: 1 1 280px; }
+.cat-chart__body { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; }
+.donut { width: 220px; height: 220px; flex: none; }
+.donut__value { font: 800 20px var(--font-display); fill: var(--ink); }
+.donut__caption { font: 400 11px var(--font-mono); fill: var(--muted); }
+.cat-legend { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.cat-legend__item { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; }
+.cat-legend__swatch { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.cat-legend__name { flex: 1; }
+.cat-legend__amt { font-family: var(--font-mono); }
+.cat-legend__pct { width: 44px; text-align: right; font-family: var(--font-mono); color: var(--muted); }

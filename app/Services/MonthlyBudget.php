@@ -10,8 +10,9 @@ use App\Models\User;
 use Carbon\Carbon;
 
 /**
- * This month's budget for one student: a limit per category (their own, or a suggested one
+ * A month's budget for one student: a limit per category (their own, or a suggested one
  * based on the admin's weekly limit) set against what they have spent so far.
+ * Pass a date to look at a month other than the current one.
  */
 class MonthlyBudget
 {
@@ -21,7 +22,7 @@ class MonthlyBudget
     private array $rows = [];
     private bool $hasCustom = false;
 
-    public function __construct(private User $user)
+    public function __construct(private User $user, private ?Carbon $monthDate = null)
     {
         $start = $this->month()->copy()->startOfMonth()->toDateString();
         $end = $this->month()->copy()->endOfMonth()->toDateString();
@@ -75,10 +76,10 @@ class MonthlyBudget
         }
     }
 
-    /** The month being shown (always the current one). */
+    /** The month being shown (the current one unless a date was passed in). */
     public function month(): Carbon
     {
-        return now();
+        return $this->monthDate ?? now();
     }
 
     /** What a category's monthly amount would be if the student hasn't set one: the weekly limit x 52 / 12. */
@@ -91,6 +92,18 @@ class MonthlyBudget
     public function rows(): array
     {
         return $this->rows;
+    }
+
+    /** The entry for one category by name, or null if that category isn't budgeted any more. */
+    public function rowFor(string $category): ?array
+    {
+        foreach ($this->rows as $row) {
+            if ($row['category'] === $category) {
+                return $row;
+            }
+        }
+
+        return null;
     }
 
     /** True once the student has saved their own amounts. */

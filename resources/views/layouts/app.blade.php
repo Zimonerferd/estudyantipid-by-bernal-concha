@@ -17,6 +17,8 @@
         @include('partials.student-sidebar')
 
         <main class="main">
+            <x-spend-reminder />
+
             @yield('content')
         </main>
     </div>

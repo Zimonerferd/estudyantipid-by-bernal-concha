@@ -15,6 +15,7 @@ use App\Http\Controllers\Student\ExpenseController;
 use App\Http\Controllers\Student\MessageController;
 use App\Http\Controllers\Student\MoneyController;
 use App\Http\Controllers\Student\MonthlyBudgetController;
+use App\Http\Controllers\Student\ReminderController;
 use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\SavingsGoalController;
 use App\Http\Controllers\Student\TransactionController;
@@ -52,6 +53,9 @@ Route::middleware(['auth', 'role:student,admin'])->group(function () {
 // ---- Student area ----
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // "Did you spend anything today?" reminder: hide it for the rest of the day
+    Route::post('/reminder/dismiss', [ReminderController::class, 'dismiss'])->name('reminder.dismiss');
 
     // Add money (income) that makes up the current balance: create, read, update, delete
     Route::get('/money',               [MoneyController::class, 'index'])->name('money');

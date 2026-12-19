@@ -5,9 +5,11 @@
 @php
     // ₱85, ₱1,400, ₱85.50 (decimals only when needed)
     $peso = fn ($n) => '₱' . (fmod((float) $n, 1) == 0 ? number_format($n) : number_format($n, 2));
+    $signed = fn ($n) => ($n < 0 ? '−' : '') . $peso(abs($n));
     $maxBar = max(1, collect($chart)->max('amount'));
     $tabs = ['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly'];
     $kinds = ['income' => 'Money in', 'expense' => 'Expense', 'savings' => 'Savings'];
+    $dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 @endphp
 
 @section('content')
@@ -82,21 +84,111 @@
         </div>
     </section>
 
-    <section class="grid-row">
-        {{-- Chart --}}
-        <div class="card grid-row__chart">
-            <h2 class="card__title">{{ $report->chartTitle() }}</h2>
+    {{-- Monthly budget: what you had, minus what you spent, equals what is left --}}
+    @if ($period === 'monthly')
+        <section class="card budget-eq">
+            <h2 class="card__title">Monthly budget</h2>
+            <p class="budget-eq__sub">The money you had this month, minus what you spent.</p>
 
-            <div class="chart">
-                @foreach ($chart as $bar)
-                    <div class="chart__col" title="{{ $bar['title'] }}">
-                        <span class="chart__value">{{ number_format($bar['amount']) }}</span>
-                        <div class="chart__bar" style="height: {{ round($bar['amount'] / $maxBar * 100) }}px"></div>
-                        <span class="chart__day">{{ $bar['label'] }}</span>
+            <div class="budget-eq__row">
+                <div class="budget-eq__item">
+                    <span class="budget-eq__label">Budget</span>
+                    <span class="budget-eq__value">{{ $peso($report->budget()) }}</span>
+                    <span class="budget-eq__note">{{ $signed($report->openingBalance()) }} carried over + {{ $peso($report->income()) }} added</span>
+                </div>
+
+                <span class="budget-eq__op">−</span>
+
+                <div class="budget-eq__item">
+                    <span class="budget-eq__label">Spent</span>
+                    <span class="budget-eq__value">{{ $peso($report->total()) }}</span>
+                    <span class="budget-eq__note">{{ $report->expenseCount() }} {{ Str::plural('expense', $report->expenseCount()) }}</span>
+                </div>
+
+                @if ($report->saved() > 0)
+                    <span class="budget-eq__op">−</span>
+
+                    <div class="budget-eq__item">
+                        <span class="budget-eq__label">Saved</span>
+                        <span class="budget-eq__value">{{ $peso($report->saved()) }}</span>
+                        <span class="budget-eq__note">set aside for goals</span>
                     </div>
-                @endforeach
+                @endif
+
+                <span class="budget-eq__op">=</span>
+
+                <div class="budget-eq__item budget-eq__item--result">
+                    <span class="budget-eq__label">Left</span>
+                    <span class="budget-eq__value">{{ $signed($report->left()) }}</span>
+                    <span class="budget-eq__note">{{ $report->left() < 0 ? 'over your budget' : 'still yours to spend' }}</span>
+                </div>
             </div>
-        </div>
+        </section>
+    @endif
+
+    <section class="grid-row {{ $calendar ? 'grid-row--auto' : '' }}">
+        @if ($calendar)
+            {{-- Daily: tap a day to see that day's report --}}
+            <div class="card grid-row__chart calendar-card">
+                <div class="calendar__head">
+                    <h2 class="card__title">Pick a day</h2>
+
+                    <div class="calendar__nav">
+                        @if ($calendar['prev'])
+                            <a href="{{ route('student.reports', ['period' => 'daily', 'date' => $dateKey, 'cal' => $calendar['prev']]) }}" class="month-nav__btn" aria-label="Previous month">←</a>
+                        @else
+                            <span class="month-nav__btn is-disabled" aria-hidden="true">←</span>
+                        @endif
+
+                        <span class="calendar__month">{{ $calendar['label'] }}</span>
+
+                        @if ($calendar['next'])
+                            <a href="{{ route('student.reports', ['period' => 'daily', 'date' => $dateKey, 'cal' => $calendar['next']]) }}" class="month-nav__btn" aria-label="Next month">→</a>
+                        @else
+                            <span class="month-nav__btn is-disabled" aria-hidden="true">→</span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="calendar__grid">
+                    @foreach ($dows as $dow)
+                        <span class="calendar__dow">{{ $dow }}</span>
+                    @endforeach
+
+                    @foreach ($calendar['cells'] as $cell)
+                        @if ($cell === null)
+                            <span class="calendar__cell is-empty"></span>
+                        @elseif ($cell['disabled'])
+                            <span class="calendar__cell is-disabled">{{ $cell['day'] }}</span>
+                        @else
+                            <a href="{{ route('student.reports', ['period' => 'daily', 'date' => $cell['date'], 'cal' => $calendar['key']]) }}"
+                               class="calendar__cell {{ $cell['selected'] ? 'is-selected' : '' }} {{ $cell['today'] ? 'is-today' : '' }}"
+                               @if ($cell['count']) title="{{ $cell['count'] }} {{ Str::plural('transaction', $cell['count']) }}" @endif>
+                                {{ $cell['day'] }}
+                                @if ($cell['count'])<i class="calendar__dot"></i>@endif
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+
+                <p class="calendar__hint">A dot means something happened that day. Tap a day to open its report.</p>
+            </div>
+        @else
+            {{-- Weekly / monthly: the chart --}}
+            <div class="card grid-row__chart">
+                <h2 class="card__title">{{ $report->chartTitle() }}</h2>
+
+                <div class="chart">
+                    @foreach ($chart as $bar)
+                        <div class="chart__col" title="{{ $bar['title'] }}">
+                            <span class="chart__value">{{ number_format($bar['amount']) }}</span>
+                            <div class="chart__bar" style="height: {{ round($bar['amount'] / $maxBar * 100) }}px"></div>
+                            <span class="chart__day">{{ $bar['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         {{-- Where it went --}}
         <div class="card grid-row__budgets">
